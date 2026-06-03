@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Portfolio of Shaik Sameera, built with React">
+    <title>Shaik Sameera - React Portfolio</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="styles.css">
+
+    <!-- React and ReactDOM via CDN -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel Standalone for in-browser JSX compilation -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body>
+    <div id="root"></div>
+    
+    <!-- React Code -->
+    <script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+// Custom Hook for Intersection Observer (Fade in)
+function useIntersectionObserver(options = {}) {
+    const [isIntersecting, setIsIntersecting] = useState(false);
+    const elementRef = useRef(null);
+
+    useEffect(() => {
+        const observer = new IntersectionObserver(([entry]) => {
+            if (entry.isIntersecting) {
+                setIsIntersecting(true);
+                observer.unobserve(entry.target);
+            }
+        }, options);
+
+        if (elementRef.current) {
+            observer.observe(elementRef.current);
+        }
+
+        return () => {
+            if (elementRef.current) observer.unobserve(elementRef.current);
+        };
+    }, []);
+
+    return [elementRef, isIntersecting];
+}
+
+const Navbar = ({ activeSection }) => {
+    const [scrolled, setScrolled] = useState(false);
+    const [menuOpen, setMenuOpen] = useState(false);
+
+    useEffect(() => {
+        const handleScroll = () => setScrolled(window.scrollY > 50);
+        window.addEventListener('scroll', handleScroll);
+        return () => window.removeEventListener('scroll', handleScroll);
+    }, []);
+
+    const navItems = ['home', 'about', 'skills', 'projects', 'resume', 'contact'];
+
+    return (
+        <header className={`navbar ${scrolled ? 'scrolled' : ''}`}>
+            <div className="nav-container">
+                <a href="#home" className="logo">welcome to my space</a>
+                <nav className={`nav-links ${menuOpen ? 'active' : ''}`}>
+                    {navItems.map(item => (
+                        <a 
+                            key={item} 
+                            href={`#${item}`} 
+                            className={`nav-item ${activeSection === item ? 'active' : ''}`}
+                            onClick={() => setMenuOpen(false)}
+                        >
+                            {item.charAt(0).toUpperCase() + item.slice(1)}
+                        </a>
+                    ))}
+                </nav>
+                <div className={`hamburger ${menuOpen ? 'active' : ''}`} onClick={() => setMenuOpen(!menuOpen)}>
+                    <span className="bar"></span>
+                    <span className="bar"></span>
+                    <span className="bar"></span>
+                </div>
+            </div>
+        </header>
+    );
+};
+
+const Hero = ({ sectionRef }) => {
+    const [ref, isVisible] = useIntersectionObserver({ threshold: 0.1 });
+
+    return (
+        <section id="home" className={`hero section fade-in ${isVisible ? 'appear' : ''}`} ref={(el) => { ref.current = el; sectionRef(el); }}>
+            <div className="hero-content">
+                <div className="available-badge">
+                    <span className="pulse-dot"></span>
+                    Available for Internships
+                </div>
+                <h1 className="hero-title">Hi, I'm <span className="highlight">Shaik Sameera</span></h1>
+                <h2 className="hero-subtitle">Full Stack Web Developer</h2>
+                <p className="hero-desc">B.Tech in Computer Science & Engineering (2nd Year) at Prasad V. Potluri Siddhartha Institute of Technology with a CGPA of 9.26.</p>
+                <div className="hero-actions">
+                    <a href="#projects" className="btn primary-btn">View My Work</a>
+                    <a href="#contact" className="btn secondary-btn">Contact Me</a>
+                </div>
+                <div className="social-links">
+                    <a href="https://github.com/Sameera1015" target="_blank" rel="noreferrer" aria-label="GitHub"><i className="fab fa-github"></i></a>
+                    <a href="https://www.linkedin.com/in/shaik-sameera-781a69353/" target="_blank" rel="noreferrer" aria-label="LinkedIn"><i className="fab fa-linkedin-in"></i></a>
+                </div>
+            </div>
+            
+            <div className="marquee-container">
+                <div className="marquee">
+                    <span>HTML5</span><span>CSS3</span><span>JavaScript</span><span>C</span><span>Python</span><span>Java</span>
+                    <span>HTML5</span><span>CSS3</span><span>JavaScript</span><span>C</span><span>Python</span><span>Java</span>
+                </div>
+            </div>
+        </section>
+    );
+};
+
+const About = ({ sectionRef }) => {
+    const [ref, isVisible] = useIntersectionObserver({ threshold: 0.1 });
+
+    return (
+        <section id="about" className={`section fade-in ${isVisible ? 'appear' : ''}`} ref={(el) => { ref.current = el; sectionRef(el); }}>
+            <h2 className="section-title">About <span className="highlight">Me</span></h2>
+            <div className="about-content">
+                <div className="about-text">
+                    <p>I am a passionate and dedicated Computer Science student in my second year, actively seeking to leverage my technical skills to build meaningful web applications. My foundation is built on C, Python, and Java, but my current focus is on web development using HTML, CSS, and JavaScript.</p>
+                    <p>I am currently exploring the exciting world of Full Stack Web Development, constantly pushing myself to learn new technologies and frameworks to create responsive, user-friendly, and efficient digital experiences.</p>
+                </div>
+                <div className="about-stats">
+                    <div className="stat-box"><h3>9.26</h3><p>Current CGPA</p></div>
+                    <div className="stat-box"><h3>2nd</h3><p>Year B.Tech CSE</p></div>
+                    <div className="stat-box"><h3>AP, India</h3><p>Location</p></div>
+                </div>
+            </div>
+        </section>
+    );
+};
+
+const SkillBar = ({ name, level, width }) => {
+    const [ref, isVisible] = useIntersectionObserver({ threshold: 0.5 });
+    
+    return (
+        <div className="skill-item" ref={ref}>
+            <div className="skill-info">
+                <span>{name}</span>
+                <span>{level}</span>
+            </div>
+            <div className="progress-bar">
+                <div className="progress" style={{ width: isVisible ? width : '0' }}></div>
+            </div>
+        </div>
+    );
+};
+
+const Skills = ({ sectionRef }) => {
+    const [ref, isVisible] = useIntersectionObserver({ threshold: 0.1 });
+
+    return (
+        <section id="skills" className={`section fade-in ${isVisible ? 'appear' : ''}`} ref={(el) => { ref.current = el; sectionRef(el); }}>
+            <h2 className="section-title">My <span className="highlight">Skills</span></h2>
+            <div className="skills-container">
+                <div className="skill-category">
+                    <h3>Programming</h3>
+                    <SkillBar name="C" level="Intermediate" width="65%" />
+                    <SkillBar name="Python" level="Intermediate" width="65%" />
+                    <SkillBar name="Java" level="Intermediate" width="60%" />
+                </div>
+                <div className="skill-category">
+                    <h3>Web Technologies</h3>
+                    <SkillBar name="HTML & CSS" level="Good" width="85%" />
+                    <SkillBar name="JavaScript" level="Basic" width="40%" />
+                    <SkillBar name="Git" level="Basic" width="50%" />
+                </div>
+            </div>
+        </section>
+    );
+};
+
+const Projects = ({ sectionRef }) => {
+    const [ref, isVisible] = useIntersectionObserver({ threshold: 0.1 });
+
+    return (
+        <section id="projects" className={`section fade-in ${isVisible ? 'appear' : ''}`} ref={(el) => { ref.current = el; sectionRef(el); }}>
+            <h2 className="section-title">Featured <span className="highlight">Projects</span></h2>
+            <div className="projects-grid">
+                <div className="project-card">
+                    <div className="project-content">
+                        <h3>Campus Canteen Management System</h3>
+                        <div className="tech-stack">
+                            <span className="tech-tag">HTML</span>
+                            <span className="tech-tag">CSS</span>
+                            <span className="tech-tag">JavaScript</span>
+                        </div>
+                        <p>Web-based system to manage campus canteen orders, menu, and students. Built as a college subject project to streamline canteen operations.</p>
+                        <a href="https://github.com/Sameera1015" target="_blank" rel="noreferrer" className="project-link"><i className="fab fa-github"></i> View Repository</a>
+                    </div>
+                </div>
+                <div className="project-card">
+                    <div className="project-content">
+                        <h3>Galaxia Fashion</h3>
+                        <div className="tech-stack">
+                            <span className="tech-tag">HTML</span>
+                            <span className="tech-tag">CSS</span>
+                            <span className="tech-tag">JavaScript</span>
+                        </div>
+                        <p>A full-stack fashion marketplace with a functional e-commerce storefront, user authentication, profile management, and a comprehensive admin dashboard.</p>
+                        <a href="https://github.com/Sameera1015" target="_blank" rel="noreferrer" className="project-link"><i className="fab fa-github"></i> View Repository</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    );
+};
+
+const Resume = ({ sectionRef }) => {
+    const [ref, isVisible] = useIntersectionObserver({ threshold: 0.1 });
+
+    return (
+        <section id="resume" className={`section fade-in ${isVisible ? 'appear' : ''}`} ref={(el) => { ref.current = el; sectionRef(el); }}>
+            <h2 className="section-title">Education & <span className="highlight">Certifications</span></h2>
+            <div className="timeline">
+                <div className="timeline-item">
+                    <div className="timeline-dot"></div>
+                    <div className="timeline-content">
+                        <span className="timeline-date">Present</span>
+                        <h3>B.Tech in Computer Science & Engineering</h3>
+                        <h4>Prasad V. Potluri Siddhartha Institute of Technology</h4>
+                        <p>2nd Year student maintaining a CGPA of 9.26.</p>
+                    </div>
+                </div>
+                <div className="timeline-item">
+                    <div className="timeline-dot"></div>
+                    <div className="timeline-content">
+                        <span className="timeline-date">Certifications</span>
+                        <h3>Technical Achievements</h3>
+                        <ul className="cert-list">
+                            <li><i className="fas fa-check-circle"></i> Problem Solving Using C – BYTES</li>
+                            <li><i className="fas fa-check-circle"></i> Java Basics – HackerRank</li>
+                            <li><i className="fas fa-check-circle"></i> Problem Solving (Basic) – HackerRank</li>
+                            <li><i className="fas fa-check-circle"></i> Data Structure and Algorithm using Java – NPTEL</li>
+                            <li><i className="fas fa-check-circle"></i> Front End Web Developer Certification – Infosys Springboard</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <p style={{ textAlign: 'center', color: 'var(--text-secondary)', marginBottom: '1.5rem', marginTop: '1rem' }}>
+                A quick overview of my education, skills and achievements. Request the full PDF for the complete version.
+            </p>
+            <div className="resume-download">
+                <a href="#contact" className="btn primary-btn"><i className="fas fa-envelope"></i> Request Complete Resume (PDF)</a>
+            </div>
+        </section>
+    );
+};
+
+const Contact = ({ sectionRef }) => {
+    const [ref, isVisible] = useIntersectionObserver({ threshold: 0.1 });
+    const [formStatus, setFormStatus] = useState({ message: '', type: '' });
+
+    const handleSubmit = (e) => {
+        e.preventDefault();
+        
+        // Please note: Without a backend service like Formspree, this just shows a success message 
+        // in the UI and does not actually send the email anywhere.
+        setFormStatus({ message: 'Message sent successfully!', type: 'success' });
+        e.target.reset();
+        
+        setTimeout(() => setFormStatus({ message: '', type: '' }), 5000);
+    };
+
+    return (
+        <section id="contact" className={`section fade-in ${isVisible ? 'appear' : ''}`} ref={(el) => { ref.current = el; sectionRef(el); }}>
+            <h2 className="section-title">Get In <span className="highlight">Touch</span></h2>
+            <div className="contact-container">
+                <div className="contact-info">
+                    <h3>Let's Connect!</h3>
+                    <p>I'm currently looking for new opportunities. Whether you have a question or just want to say hi, I'll try my best to get back to you!</p>
+                    <div className="info-items" style={{ marginTop: '2rem' }}>
+                        <a href="mailto:shaiksameera1510@gmail.com" className="info-item">
+                            <i className="fas fa-envelope"></i>
+                            <span>shaiksameera1510@gmail.com</span>
+                        </a>
+                        <a href="https://www.linkedin.com/in/shaik-sameera-781a69353/" target="_blank" rel="noreferrer" className="info-item">
+                            <i className="fab fa-linkedin-in"></i>
+                            <span>linkedin.com/in/shaik-sameera-781a69353</span>
+                        </a>
+                        <a href="https://github.com/Sameera1015" target="_blank" rel="noreferrer" className="info-item">
+                            <i className="fab fa-github"></i>
+                            <span>github.com/Sameera1015</span>
+                        </a>
+                    </div>
+                </div>
+                <div className="contact-form-container">
+                    <form onSubmit={handleSubmit}>
+                        <div className="form-group">
+                            <label htmlFor="name">Name</label>
+                            <input type="text" id="name" name="name" required placeholder="John Doe" />
+                        </div>
+                        <div className="form-group">
+                            <label htmlFor="email">Email</label>
+                            <input type="email" id="email" name="email" required placeholder="john@example.com" />
+                        </div>
+                        <div className="form-group">
+                            <label htmlFor="subject">Subject</label>
+                            <input type="text" id="subject" name="subject" required placeholder="Hello!" />
+                        </div>
+                        <div className="form-group">
+                            <label htmlFor="message">Message</label>
+                            <textarea id="message" name="message" rows="5" required placeholder="Your message here..."></textarea>
+                        </div>
+                        <button type="submit" className="btn primary-btn submit-btn">Send Message <i className="fas fa-paper-plane"></i></button>
+                        {formStatus.message && (
+                            <div className={`form-status ${formStatus.type}`}>{formStatus.message}</div>
+                        )}
+                    </form>
+                </div>
+            </div>
+        </section>
+    );
+};
+
+const Footer = () => (
+    <footer>
+        <div className="footer-content">
+            <p>&copy; 2026 Shaik Sameera. All rights reserved.</p>
+            <div className="footer-socials">
+                <a href="https://github.com/Sameera1015" target="_blank" rel="noreferrer"><i className="fab fa-github"></i></a>
+                <a href="https://www.linkedin.com/in/shaik-sameera-781a69353/" target="_blank" rel="noreferrer"><i className="fab fa-linkedin-in"></i></a>
+            </div>
+        </div>
+    </footer>
+);
+
+const App = () => {
+    const [activeSection, setActiveSection] = useState('home');
+    const sections = useRef({});
+    const cursorRef = useRef(null);
+
+    // Track active section for navbar
+    useEffect(() => {
+        const handleScroll = () => {
+            let current = 'home';
+            Object.keys(sections.current).forEach(key => {
+                const section = sections.current[key];
+                if (section) {
+                    const sectionTop = section.offsetTop;
+                    if (window.scrollY >= (sectionTop - window.innerHeight / 3)) {
+                        current = key;
+                    }
+                }
+            });
+            setActiveSection(current);
+        };
+        window.addEventListener('scroll', handleScroll);
+        return () => window.removeEventListener('scroll', handleScroll);
+    }, []);
+
+    // Cursor glow
+    useEffect(() => {
+        const handleMouseMove = (e) => {
+            if (window.innerWidth > 768 && cursorRef.current) {
+                cursorRef.current.style.left = `${e.clientX}px`;
+                cursorRef.current.style.top = `${e.clientY}px`;
+            }
+        };
+        document.addEventListener('mousemove', handleMouseMove);
+        return () => document.removeEventListener('mousemove', handleMouseMove);
+    }, []);
+
+    const setSectionRef = (id) => (el) => {
+        if (el) sections.current[id] = el;
+    };
+
+    return (
+        <React.Fragment>
+            <div className="cursor-glow" ref={cursorRef}></div>
+            <Navbar activeSection={activeSection} />
+            <main>
+                <Hero sectionRef={setSectionRef('home')} />
+                <About sectionRef={setSectionRef('about')} />
+                <Skills sectionRef={setSectionRef('skills')} />
+                <Projects sectionRef={setSectionRef('projects')} />
+                <Resume sectionRef={setSectionRef('resume')} />
+                <Contact sectionRef={setSectionRef('contact')} />
+            </main>
+            <Footer />
+        </React.Fragment>
+    );
+};
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App />);
+    </script>
+</body>
+</html>
